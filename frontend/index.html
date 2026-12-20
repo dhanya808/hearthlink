@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080609">
+<title>HearthLink · Winter relief dispatch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --midnight:#080609; --slate:#32354B; --frost:#AEB7CA; --snow:#E6E4E9;
+  --amber:#D9A441; --amber-soft:rgba(217,164,65,.16); --green:#27876A; --green-lit:#4CC9A0; --green-soft:rgba(39,135,106,.2);
+  --glass:rgba(230,228,233,.06); --glass-line:rgba(230,228,233,.12);
+  --text:rgba(230,228,233,.92); --muted:rgba(230,228,233,.62); --faint:rgba(230,228,233,.4);
+  --r-shell:30px; --r-hero:28px; --r-card:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Sora',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--midnight); color:var(--text); font-size:14px; line-height:1.45;
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+  font-variant-numeric:tabular-nums;
+}
+/* aurora background */
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:520px;height:520px;background:#32354B;left:-120px;top:-140px}
+.aurora i:nth-child(2){width:420px;height:420px;background:rgba(174,183,202,.35);right:-100px;top:18%;animation-duration:28s}
+.aurora i:nth-child(3){width:360px;height:360px;background:rgba(217,164,65,.22);left:22%;bottom:-160px;animation-duration:25s}
+@keyframes drift{to{transform:translate(60px,40px) scale(1.12)}}
+
+/* app shell */
+.shell{
+  position:relative; z-index:1; width:min(430px,100vw); height:min(920px,100dvh);
+  background:linear-gradient(180deg,rgba(50,53,75,.55),rgba(8,6,9,.72) 60%);
+  border-radius:var(--r-shell); overflow:hidden; display:flex; flex-direction:column;
+  border:1px solid var(--glass-line); box-shadow:0 30px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(20px);
+}
+@media (max-width:460px){ .shell{width:100vw;height:100dvh;border-radius:0;border:none} .statusbar{display:none} }
+#sparkles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.statusbar{display:flex;justify-content:space-between;padding:12px 26px 0;font-size:12px;font-weight:600;color:var(--muted);position:relative;z-index:2}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 18px 130px;position:relative;z-index:1;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+section.screen{display:none}
+section.screen.on{display:block;animation:screenIn .35s ease both}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;margin:6px 0 16px}
+.hello{font-size:12px;color:var(--muted)}
+.brand{font-size:24px;font-weight:700;letter-spacing:-.03em;color:var(--snow);display:flex;align-items:center;gap:8px}
+.brand svg{width:22px;height:22px;color:var(--amber)}
+.top-actions{display:flex;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line);color:var(--text);font:600 12px 'Sora',sans-serif;cursor:pointer}
+.pill svg{width:15px;height:15px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--midnight);background:linear-gradient(135deg,var(--frost),var(--snow));cursor:pointer;border:none;font-family:inherit;font-size:14px}
+
+/* glass card */
+.card{
+  background:var(--glass); backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
+  border:1px solid var(--glass-line); border-radius:var(--r-card);
+  box-shadow:0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+/* hero */
+.hero{border-radius:var(--r-hero);padding:20px;position:relative;overflow:hidden;margin-bottom:14px;
+  background:linear-gradient(145deg,rgba(174,183,202,.16),rgba(50,53,75,.35) 55%,rgba(217,164,65,.08))}
+.hero:before{content:"";position:absolute;width:220px;height:220px;right:-60px;top:-80px;border-radius:50%;background:radial-gradient(circle,rgba(217,164,65,.28),transparent 70%)}
+.hero-top{display:flex;justify-content:space-between;align-items:center;position:relative}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.01em}
+.badge svg{width:12px;height:12px}
+.badge.amber{background:var(--amber-soft);color:var(--amber);border:1px solid rgba(217,164,65,.35)}
+.badge.frost{background:rgba(174,183,202,.14);color:var(--frost);border:1px solid rgba(174,183,202,.3)}
+.badge.green{background:var(--green-soft);color:var(--green-lit);border:1px solid rgba(39,135,106,.5)}
+.live{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green-lit);box-shadow:0 0 0 0 rgba(76,201,160,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(76,201,160,0)}100%{box-shadow:0 0 0 0 rgba(76,201,160,0)}}
+.hero-main{display:flex;align-items:flex-end;gap:16px;margin:18px 0 14px;position:relative}
+.temp{font-size:76px;font-weight:700;line-height:.9;letter-spacing:-.05em;background:linear-gradient(180deg,#fff,var(--frost));-webkit-background-clip:text;background-clip:text;color:transparent}
+.temp sup{font-size:26px;font-weight:600;letter-spacing:0;vertical-align:top;position:relative;top:6px;margin-left:2px;-webkit-text-fill-color:var(--frost)}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--frost);margin-bottom:6px}
+.hero-line{font-size:15px;font-weight:500;color:var(--snow);line-height:1.35}
+.hero-line b{color:var(--amber);font-weight:700}
+.hero-foot{display:flex;gap:10px;position:relative;margin-top:2px}
+.mini{flex:1;background:rgba(8,6,9,.35);border:1px solid var(--glass-line);border-radius:14px;padding:10px 12px}
+.mini small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint)}
+.mini span{font-size:13px;font-weight:600;color:var(--snow)}
+
+/* counters */
+.counters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.counter{padding:14px 12px;text-align:left}
+.counter .n{font-size:30px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.counter .l{font-size:11px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:6px}
+.counter .l i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.counter.a .n{color:var(--amber)} .counter.a i{background:var(--amber)}
+.counter.t .n{color:var(--snow)} .counter.t i{background:var(--frost)}
+.counter.d .n{color:var(--green-lit)} .counter.d i{background:var(--green-lit)}
+
+/* section titles + chips */
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 12px}
+.sec h2{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--snow)}
+.sec small{color:var(--muted);font-size:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 14px;padding:0 18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 15px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line);color:var(--muted);font:500 13px 'Sora',sans-serif;cursor:pointer;transition:.2s}
+.chip.on{background:var(--snow);color:var(--midnight);border-color:var(--snow);font-weight:600}
+
+/* bundle card */
+.bundle{padding:16px;margin-bottom:12px;opacity:0;animation:rise .5s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.bundle.dim{opacity:.62}
+.b-top{display:flex;align-items:center;gap:12px}
+.tile{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:rgba(174,183,202,.14);border:1px solid rgba(174,183,202,.25);color:var(--frost);flex:none}
+.tile svg{width:24px;height:24px}
+.urgent .tile{background:var(--amber-soft);border-color:rgba(217,164,65,.4);color:var(--amber)}
+.b-title{font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--snow)}
+.b-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.b-badges{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.route{display:grid;grid-template-columns:14px 1fr;column-gap:12px;margin:14px 0 14px;font-size:13px}
+.route .rail{grid-row:1/4;display:flex;flex-direction:column;align-items:center;padding-top:5px}
+.route .dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--frost)}
+.route .dot.end{border-color:var(--amber);background:var(--amber)}
+.route .line{flex:1;width:0;border-left:2px dotted rgba(174,183,202,.45);margin:3px 0}
+.route .stop{color:var(--snow);font-weight:500}
+.route .stop small{display:block;color:var(--faint);font-weight:400;font-size:11px}
+.route .gap{color:var(--muted);font-size:11px;margin:8px 0;padding:0}
+.rank{display:inline-flex;gap:6px;align-items:center;font-size:11px;color:var(--amber);font-weight:600}
+
+/* buttons */
+.btn{width:100%;height:48px;border-radius:15px;border:1px solid var(--glass-line);background:var(--glass);color:var(--snow);font:600 14px 'Sora',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s, background .25s, color .25s, border-color .25s}
+.btn svg{width:17px;height:17px}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,#e5b552,var(--amber));color:#2a1d05;border-color:transparent;box-shadow:0 6px 20px rgba(217,164,65,.3)}
+.btn.green{background:linear-gradient(180deg,#2fa07c,var(--green));color:#fff;border-color:transparent}
+.btn.ghost{height:38px;width:auto;padding:0 14px;font-size:12px;color:var(--muted)}
+.btn:disabled{opacity:.7;cursor:default}
+.btn.claimed{background:var(--green);color:#fff;border-color:transparent}
+
+/* runs */
+.run .row{display:flex;gap:10px;margin-top:12px}
+.pin{width:120px;flex:none;height:48px;border-radius:15px;background:rgba(8,6,9,.45);border:1px solid var(--glass-line);color:var(--snow);text-align:center;font:700 20px 'Sora',sans-serif;letter-spacing:.35em;padding-left:.35em;outline:none}
+.pin:focus,.field:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(217,164,65,.18)}
+.pin.bad{animation:shake .4s;border-color:#e06a6a}
+.hint{font-size:11px;color:var(--muted);margin-top:10px;display:flex;align-items:center;gap:6px}
+.hint b{color:var(--amber);letter-spacing:.12em}
+.done-row{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--green-lit);font-weight:600;margin-top:12px}
+.done-row svg{width:18px;height:18px}
+
+/* add form */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:16px;background:rgba(8,6,9,.4);border:1px solid var(--glass-line);margin-bottom:14px}
+.seg button{height:40px;border:none;border-radius:12px;background:transparent;color:var(--muted);font:600 13px 'Sora',sans-serif;cursor:pointer;transition:.2s}
+.seg button.on{background:var(--snow);color:var(--midnight)}
+.label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin:16px 2px 8px}
+.field{width:100%;min-height:48px;border-radius:15px;background:rgba(8,6,9,.4);border:1px solid var(--glass-line);color:var(--snow);font:500 14px 'Sora',sans-serif;padding:12px 14px;outline:none;resize:none}
+.field::placeholder{color:var(--faint)}
+.stepper{display:flex;align-items:center;gap:6px;background:rgba(8,6,9,.4);border:1px solid var(--glass-line);border-radius:15px;padding:4px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:none;background:var(--glass);color:var(--snow);font-size:20px;cursor:pointer}
+.stepper input{flex:1;min-width:0;text-align:center;background:none;border:none;outline:none;color:var(--snow);font:700 22px 'Sora',sans-serif}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:15px;background:rgba(8,6,9,.4);border:1px solid var(--glass-line);cursor:pointer}
+.toggle .sw{width:46px;height:28px;border-radius:999px;background:rgba(174,183,202,.2);position:relative;transition:.25s;flex:none}
+.toggle .sw:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--snow);left:3px;top:3px;transition:.25s}
+.toggle.on .sw{background:var(--amber)} .toggle.on .sw:after{transform:translateX(18px);background:#2a1d05}
+.assign{margin-top:14px;padding:13px 14px;font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center}
+.assign svg{width:18px;height:18px;color:var(--amber);flex:none}
+.assign b{color:var(--snow)}
+.review{padding:16px;margin-top:14px}
+.review h3{font-size:14px;margin-bottom:4px;color:var(--snow)}
+.miss{border-color:rgba(217,164,65,.6)!important}
+
+/* impact */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{padding:16px}
+.stat .n{font-size:34px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.stat .l{font-size:12px;color:var(--muted);margin-top:8px}
+.stat.big{grid-column:1/-1;display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,rgba(39,135,106,.25),rgba(50,53,75,.3))}
+.stat.big .n{font-size:56px;color:var(--green-lit)}
+.stat .est{font-size:10px;color:var(--faint);margin-top:6px}
+.shelter{padding:14px;margin-bottom:10px;display:flex;gap:14px;align-items:center}
+.ring{width:62px;height:62px;flex:none;position:relative}
+.ring svg{width:62px;height:62px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.ring .bg{stroke:rgba(174,183,202,.16)}
+.ring .fg{stroke:var(--green-lit);transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.ring.low .fg{stroke:var(--amber)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--snow)}
+.sh-body{flex:1;min-width:0}
+.sh-name{font-weight:600;color:var(--snow);font-size:14px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.sh-meta b{color:var(--amber)}
+.rk{width:26px;height:26px;border-radius:9px;background:var(--amber-soft);color:var(--amber);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.rk.k2{background:rgba(174,183,202,.14);color:var(--frost)}
+.formula{font-size:11px;color:var(--faint);margin:-4px 2px 12px}
+
+/* nav */
+.nav{position:absolute;left:16px;right:16px;bottom:16px;height:70px;border-radius:999px;z-index:5;
+  display:grid;grid-template-columns:1fr 1fr 78px 1fr;align-items:center;padding:0 8px;
+  background:rgba(20,20,32,.72);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
+  border:1px solid var(--glass-line);box-shadow:0 14px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12)}
+.nav button.tab{background:none;border:none;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:3px;font:500 10px 'Sora',sans-serif;cursor:pointer;min-height:48px;transition:.2s}
+.nav button.tab svg{width:22px;height:22px}
+.nav button.tab.on{color:var(--snow)}
+.nav button.tab.on svg{color:var(--amber)}
+.nav .plus{justify-self:center;width:58px;height:58px;border-radius:50%;border:none;margin-top:-26px;cursor:pointer;display:grid;place-items:center;
+  background:linear-gradient(180deg,#efc15e,var(--amber));color:#2a1d05;box-shadow:0 10px 26px rgba(217,164,65,.45), 0 0 0 6px rgba(8,6,9,.65);transition:transform .15s}
+.nav .plus svg{width:26px;height:26px;transition:transform .25s}
+.nav .plus:active{transform:scale(.93)}
+.nav .plus.on svg{transform:rotate(45deg)}
+.badge-dot{position:relative}
+.badge-dot b{position:absolute;top:-4px;right:-9px;min-width:17px;height:17px;border-radius:9px;background:var(--amber);color:#2a1d05;font-size:10px;display:grid;place-items:center;padding:0 4px}
+
+/* toast */
+.toasts{position:absolute;top:10px;left:12px;right:12px;z-index:30;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{pointer-events:auto;padding:13px 15px;border-radius:18px;background:rgba(24,25,38,.82);backdrop-filter:blur(20px);border:1px solid var(--glass-line);box-shadow:0 14px 40px rgba(0,0,0,.55);animation:drop .5s cubic-bezier(.2,.9,.2,1) both;display:flex;gap:12px;align-items:flex-start}
+.toast.out{animation:lift .35s ease forwards}
+.toast .ti{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none}
+.toast .ti svg{width:18px;height:18px}
+.toast.ok .ti{background:var(--green-soft);color:var(--green-lit)}
+.toast.warn{border-color:rgba(217,164,65,.55)}
+.toast.warn .ti{background:var(--amber-soft);color:var(--amber)}
+.toast.warn.shake{animation:drop .5s both, shake .5s .45s}
+.toast b{display:block;font-size:14px;color:var(--snow);letter-spacing:-.01em}
+.toast p{font-size:12px;color:var(--muted);margin-top:2px}
+.alts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.alt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;background:rgba(230,228,233,.07);border:1px solid var(--glass-line);font:500 12px 'Sora',sans-serif;color:var(--snow);cursor:pointer;text-align:left}
+.alt span{color:var(--amber);font-weight:700}
+@keyframes drop{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}
+@keyframes lift{to{transform:translateY(-130%);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+
+/* offline strip */
+.strip{position:absolute;top:0;left:0;right:0;z-index:25;background:var(--amber);color:#2a1d05;font-size:12px;font-weight:600;text-align:center;padding:6px;transform:translateY(-100%);transition:.3s}
+.strip.on{transform:none}
+
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(8,6,9,.55);backdrop-filter:blur(4px);z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;max-height:88%;overflow-y:auto;background:rgba(22,23,36,.94);backdrop-filter:blur(26px);border-top:1px solid var(--glass-line);border-radius:28px 28px 0 0;padding:10px 20px 26px;transform:translateY(105%);transition:transform .4s cubic-bezier(.2,.9,.2,1);scrollbar-width:none}
+.sheet.on{transform:none}
+.grab{width:42px;height:4px;border-radius:2px;background:rgba(230,228,233,.25);margin:0 auto 16px}
+.sheet h3{font-size:19px;letter-spacing:-.02em;color:var(--snow);margin-bottom:6px}
+.sheet .sub{color:var(--muted);font-size:13px;margin-bottom:6px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;margin-top:10px;border-radius:16px;background:var(--glass);border:1px solid var(--glass-line);color:var(--snow);font:600 14px 'Sora',sans-serif;cursor:pointer;width:100%;text-align:left}
+.opt small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:2px}
+.opt span{color:var(--amber);font-size:12px;font-weight:700;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--amber);height:40px}
+
+/* onboarding */
+.onboard{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:center;padding:28px;background:radial-gradient(120% 80% at 50% 0%,rgb(50,53,75),rgb(8,6,9));transition:opacity .5s, visibility .5s}
+.onboard.off{opacity:0;visibility:hidden}
+.logo{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(174,183,202,.25),rgba(217,164,65,.2));border:1px solid var(--glass-line);margin-bottom:22px;box-shadow:0 0 60px rgba(217,164,65,.25)}
+.logo svg{width:36px;height:36px;color:var(--amber)}
+.onboard h1{font-size:34px;letter-spacing:-.04em;line-height:1.05;color:var(--snow);font-weight:700}
+.onboard h1 span{background:linear-gradient(90deg,var(--amber),#f1d08a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.onboard p{color:var(--muted);margin:12px 0 26px;font-size:14px}
+
+/* skeleton + empty */
+.sk{height:150px;border-radius:var(--r-card);margin-bottom:12px;background:linear-gradient(100deg,rgba(230,228,233,.04) 30%,rgba(230,228,233,.1) 50%,rgba(230,228,233,.04) 70%);background-size:300% 100%;animation:shimmer 1.4s infinite}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+.empty{text-align:center;padding:34px 20px;color:var(--muted)}
+.empty svg{width:44px;height:44px;color:var(--frost);margin-bottom:10px;opacity:.8}
+.empty b{display:block;color:var(--snow);font-size:15px;margin-bottom:4px}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+
+<div class="shell" id="shell">
+  <canvas id="sparkles"></canvas>
+  <div class="strip" id="strip">Reconnecting… showing last update</div>
+  <div class="toasts" id="toasts"></div>
+
+  <div class="statusbar"><span id="clock">9:41</span><span>HearthLink</span></div>
+
+  <div class="scroll" id="scroll">
+    <!-- DISPATCH -->
+    <section class="screen on" id="s-dispatch">
+      <div class="top">
+        <div>
+          <div class="hello" id="hello">Good evening</div>
+          <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.2 1 2 2 2 0-3-1-5 1-8z"/></svg>HearthLink</div>
+        </div>
+        <div class="top-actions">
+          <button class="pill" id="demoBtn" title="Tools for judges and demo videos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 19l-6-10V3"/></svg>Demo</button>
+          <button class="avatar" id="avatar" aria-label="Switch user">D</button>
+        </div>
+      </div>
+
+      <div class="hero card">
+        <div class="hero-top">
+          <span class="badge amber" id="alertBadge">Cold wave alert</span>
+          <span class="live" id="liveTag">Delhi · live</span>
+        </div>
+        <div class="hero-main">
+          <div class="temp"><span id="heroTemp">–</span><sup>°C</sup></div>
+          <div>
+            <div class="kicker">Tonight's Winter Dispatch</div>
+            <div class="hero-line" id="heroLine">Loading shelters…</div>
+          </div>
+        </div>
+        <div class="hero-foot">
+          <div class="mini"><small>Cold factor</small><span id="heroCF">×–</span></div>
+          <div class="mini" style="flex:1.6"><small>Coldest need right now</small><span id="heroNeed">–</span></div>
+        </div>
+      </div>
+
+      <div class="counters">
+        <div class="card counter a"><div class="n" id="cAvail">0</div><div class="l"><i></i>Available</div></div>
+        <div class="card counter t"><div class="n" id="cTrans">0</div><div class="l"><i></i>In transit</div></div>
+        <div class="card counter d"><div class="n" id="cDone">0</div><div class="l"><i></i>Delivered</div></div>
+      </div>
+
+      <div class="sec"><h2>Bundles waiting</h2><small id="sortNote">Sorted by Warmth Gap</small></div>
+      <div class="chips" id="chips">
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="urgent">Urgent</button>
+        <button class="chip" data-f="blankets">Blankets</button>
+        <button class="chip" data-f="jackets">Jackets</button>
+      </div>
+      <div id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+    </section>
+
+    <!-- MY RUNS -->
+    <section class="screen" id="s-runs">
+      <div class="top"><div><div class="hello">Your deliveries</div><div class="brand">My Runs</div></div></div>
+      <div id="runs"></div>
+    </section>
+
+    <!-- ADD -->
+    <section class="screen" id="s-add">
+      <div class="top"><div><div class="hello">Post to the dispatch board</div><div class="brand">Add bundle</div></div></div>
+      <div class="seg" id="addMode"><button class="on" data-m="form">Donation</button><button data-m="paste">Paste a message</button></div>
+
+      <div id="addForm">
+        <span class="label" style="margin-top:0">What's donated</span>
+        <div class="seg" id="typeSeg"><button class="on" data-t="blankets">Blankets</button><button data-t="jackets">Jackets</button><button data-t="both">Both</button></div>
+        <span class="label">Quantity</span>
+        <div class="stepper"><button id="qMinus" aria-label="less">−</button><input id="qty" type="number" inputmode="numeric" value="20" min="1" max="500"><button id="qPlus" aria-label="more">+</button></div>
+        <span class="label">Pickup point</span>
+        <input class="field" id="pickup" placeholder="e.g. Lajpat Nagar Market">
+        <span class="label">Note (optional)</span>
+        <input class="field" id="note" placeholder="Gate code, contact person…">
+        <div style="height:14px"></div>
+        <div class="toggle" id="urgToggle"><div><b style="color:var(--snow);font-size:14px">Mark as urgent</b><div style="font-size:12px;color:var(--muted)">Shows an amber badge at the top</div></div><div class="sw"></div></div>
+        <div class="card assign" id="assignBox"></div>
+        <div style="height:16px"></div>
+        <button class="btn primary" id="postBtn">Post bundle</button>
+      </div>
+
+      <div id="addPaste" style="display:none">
+        <span class="label" style="margin-top:0">Paste a WhatsApp message</span>
+        <textarea class="field" id="pasteText" rows="5" placeholder="e.g. We have 25 blankets available near Sector 12, Delhi. Can someone collect them tonight?"></textarea>
+        <div style="height:12px"></div>
+        <button class="btn" id="parseBtn">Extract details</button>
+        <div class="card review" id="review" style="display:none">
+          <h3>Review before publishing</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Auto-extracted. Check every field. Nothing is published until you confirm.</p>
+          <div class="seg" id="rvType"><button data-t="blankets">Blankets</button><button data-t="jackets">Jackets</button><button data-t="both">Both</button></div>
+          <span class="label" style="margin-top:6px">Quantity</span><input class="field" id="rvQty" type="number" inputmode="numeric">
+          <span class="label">Pickup point</span><input class="field" id="rvPickup">
+          <div style="height:12px"></div>
+          <div class="toggle" id="rvUrg"><div><b style="color:var(--snow);font-size:14px">Urgent</b></div><div class="sw"></div></div>
+          <div style="height:14px"></div>
+          <button class="btn primary" id="rvPublish">Approve &amp; publish</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section class="screen" id="s-impact">
+      <div class="top"><div><div class="hello">Delhi · tonight</div><div class="brand">Impact</div></div></div>
+      <div class="stat-grid">
+        <div class="card stat big"><div class="n" id="iUnits">0</div><div><div style="font-size:15px;font-weight:600;color:var(--snow)">items delivered</div><div class="l" style="margin-top:4px">blankets &amp; jackets in shelters tonight</div></div></div>
+        <div class="card stat"><div class="n" id="iVol">0</div><div class="l">active volunteers</div></div>
+        <div class="card stat"><div class="n" id="iShel">0</div><div class="l">shelters served</div></div>
+        <div class="card stat"><div class="n" id="iUnmet" style="color:var(--amber)">0</div><div class="l">still needed</div></div>
+        <div class="card stat"><div class="n" id="iTrips" style="color:var(--frost)">0</div><div class="l">duplicate trips prevented</div><div class="est">Estimate: each blocked double-claim = one avoided trip</div></div>
+      </div>
+      <div class="sec"><h2>Warmth Gap ranking</h2><small id="roleNote"></small></div>
+      <div class="formula">Gap = Need − Delivered − In transit · Priority = Gap × Cold factor</div>
+      <div id="shelters"></div>
+    </section>
+  </div>
+
+  <nav class="nav" id="nav">
+    <button class="tab on" data-tab="dispatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Dispatch</button>
+    <button class="tab" data-tab="runs"><span class="badge-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3.3 7.5L12 12.5l8.7-5M12 22V12.5"/></svg><b id="runsBadge" style="display:none">0</b></span>My Runs</button>
+    <button class="plus" id="plusBtn" aria-label="Add bundle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="tab" data-tab="impact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Impact</button>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet"></div>
+  <canvas id="confetti"></canvas>
+
+  <div class="onboard" id="onboard">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.2 1 2 2 2 0-3-1-5 1-8z"/></svg></div>
+    <h1>Warmth, sent where<br>the cold <span>hits hardest.</span></h1>
+    <p>Claim a blanket bundle, deliver it to the neediest shelter, and never make a wasted trip.</p>
+    <span class="label" style="margin-top:0">Your name</span>
+    <input class="field" id="obName" placeholder="e.g. Dhanya" maxlength="24" autocomplete="off">
+    <span class="label">I am a</span>
+    <div class="seg" id="obRole"><button class="on" data-r="volunteer">Volunteer</button><button data-r="coordinator">Coordinator</button></div>
+    <div style="height:10px"></div>
+    <button class="btn primary" id="obGo">Start</button>
+    <button class="btn ghost" id="obBack" style="display:none;margin:10px auto 0">Cancel</button>
+    <p style="font-size:11px;color:var(--faint);margin:14px 0 0">City: Delhi NCR · Demo data is simulated</p>
+  </div>
+</div>
+
+<script>
+/* When hosted on Amplify, put your Lambda Function URL here (no trailing slash). Leave '' for local. */
+window.HL_API = '';
+/* ============================== helpers ============================== */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON = {
+  blankets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9.5h18M3 14.5h18M7 5v14"/></svg>',
+  jackets:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3L3 7l2.5 4L8 10v11h8V10l2.5 1L21 7l-6-4c-.5 1.7-1.8 2.5-3 2.5S9.5 4.7 9 3z"/></svg>',
+  both:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="13" height="10" rx="2.5"/><path d="M2.5 8h13M15 11l3-2 3 2-1 3-2-.5V20h-3z"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M4.2 7l15.6 10M19.8 7L4.2 17"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3.3 7.5L12 12.5l8.7-5M12 22V12.5"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+};
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const TYPE_LABEL = {blankets:'blankets', jackets:'jackets', both:'blankets + jackets'};
+
+/* ============================== state ============================== */
+const S = {
+  me: store.get('hl_me') || null,
+  tab: 'dispatch', data: null, filter: 'all', liveTemp: null, offline: false,
+  demo: { on:false, arjunWins:true, pins:false, temp:null },
+  sheetOpen: false, listSig: '', runsSig: '', shSig: '', addType:'blankets', urgent:false, rvType:'blankets', rvUrg:false,
+  mode: 'form'
+};
+const isCoord = () => S.me && S.me.role === 'coordinator';
+const temp = () => S.demo.temp ?? S.liveTemp ?? 4;
+const wantPins = () => isCoord() || S.demo.pins;
+
+async function api(path, body){
+  const opt = body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)};
+  const r = await fetch((window.HL_API || '') + path, opt);
+  let j = {}; try{ j = await r.json(); }catch(e){}
+  return {status:r.status, body:j};
+}
+
+/* ============================== count-up ============================== */
+function countTo(el, to){
+  const from = +el.dataset.v || 0; to = +to || 0;
+  if (from === to){ el.textContent = to; el.dataset.v = to; return; }
+  el.dataset.v = to;
+  const t0 = performance.now(), d = 700;
+  const step = t => { const p = Math.min(1,(t-t0)/d), e = 1-Math.pow(1-p,3); el.textContent = Math.round(from+(to-from)*e); if(p<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+/* ============================== toast ============================== */
+function toast({kind='ok', icon='check', title, text='', html='', ms=4200}){
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind + (kind==='warn' ? ' shake':'');
+  el.innerHTML = `<div class="ti">${ICON[icon]||ICON.check}</div><div style="flex:1;min-width:0"><b>${esc(title)}</b>${text?`<p>${esc(text)}</p>`:''}${html}</div>`;
+  $('#toasts').appendChild(el);
+  const kill = () => { el.classList.add('out'); setTimeout(()=>el.remove(), 350); };
+  setTimeout(kill, ms);
+  el.addEventListener('click', e => { if(!e.target.closest('.alt')) kill(); });
+  return el;
+}
+
+/* ============================== sheet ============================== */
+function openSheet(html){ $('#sheet').innerHTML = `<div class="grab"></div>${html}`; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); S.sheetOpen = true; }
+function closeSheet(){ $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); S.sheetOpen = false; }
+$('#scrim').onclick = closeSheet;
+
+/* ============================== tabs ============================== */
+function go(tab){
+  S.tab = tab;
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === 's-'+tab));
+  $$('.nav .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#plusBtn').classList.toggle('on', tab === 'add');
+  $('#scroll').scrollTop = 0;
+  if (tab === 'add') refreshAssign();
+  render(true);
+}
+$$('.nav .tab').forEach(b => b.onclick = () => go(b.dataset.tab));
+$('#plusBtn').onclick = () => go(S.tab === 'add' ? 'dispatch' : 'add');
+
+/* ============================== data loop ============================== */
+async function poll(){
+  try{
+    const r = await api(`/api/dispatch?temp=${temp()}&pins=${wantPins()?1:0}`);
+    S.data = r.body; setOffline(false); render();
+  }catch(e){ setOffline(true); }
+}
+function setOffline(v){ S.offline = v; $('#strip').classList.toggle('on', v); }
+setInterval(() => { if(!document.hidden) poll(); }, 3000);
+
+async function loadWeather(){
+  try{
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=28.61&longitude=77.21&current=temperature_2m&daily=temperature_2m_min&timezone=Asia%2FKolkata&forecast_days=1';
+    const j = await (await fetch(u)).json();
+    const low = j.daily && j.daily.temperature_2m_min && j.daily.temperature_2m_min[0];
+    const now = j.current && j.current.temperature_2m;
+    S.liveTemp = typeof low === 'number' ? low : (typeof now === 'number' ? now : null);
+    $('#liveTag').textContent = S.liveTemp != null ? "Delhi · tonight's low (live)" : 'Delhi';
+    poll();
+  }catch(e){ /* offline weather: fall back to a demo value */ }
+}
+
+/* ============================== rendering ============================== */
+function greeting(){ const h = new Date().getHours(); return h<5?'Late night':h<12?'Good morning':h<17?'Good afternoon':'Good evening'; }
+function render(force){
+  const d = S.data; if(!d) return;
+  const ae = document.activeElement;
+  if(!force && ae && /INPUT|TEXTAREA/.test(ae.tagName) && $('#scroll').contains(ae) && S.tab !== 'dispatch') return;
+  const t = d.temp, cf = d.coldFactor, top = d.shelters[0];
+
+  /* hero */
+  const ht = $('#heroTemp'); ht.textContent = Math.round(t);
+  const badge = $('#alertBadge');
+  if (t <= 5){ badge.className='badge amber'; badge.innerHTML = ICON.alert.replace('<svg','<svg style="width:12px;height:12px"')+' Cold wave alert'; }
+  else if (t <= 10){ badge.className='badge frost'; badge.innerHTML = ICON.snow.replace('<svg','<svg style="width:12px;height:12px"')+' Cold night'; }
+  else { badge.className='badge green'; badge.textContent = 'Milder night'; }
+  const st = d.stats;
+  $('#heroLine').innerHTML = `<b>${st.available}</b> bundle${st.available===1?'':'s'} waiting. <b>${st.unmetNeed}</b> items still needed across ${d.shelters.length} shelters.`;
+  $('#heroCF').textContent = '×' + cf.toFixed(1);
+  $('#heroNeed').textContent = top ? `${top.name.split(' ').slice(0,2).join(' ')} · ${top.gap}` : '–';
+  $('#hello').textContent = `${greeting()}, ${S.me ? S.me.name.split(' ')[0] : 'volunteer'}`;
+  $('#sortNote').textContent = 'Sorted by Warmth Gap';
+
+  countTo($('#cAvail'), st.available); countTo($('#cTrans'), st.inTransit); countTo($('#cDone'), st.delivered);
+
+  /* nav badge */
+  const mine = d.bundles.filter(b => b.status==='claimed' && b.claimedBy===S.me?.name);
+  const rb = $('#runsBadge'); rb.style.display = mine.length ? 'grid':'none'; rb.textContent = mine.length;
+
+  if (S.tab === 'dispatch') renderList(d);
+  if (S.tab === 'runs') renderRuns(d, mine);
+  if (S.tab === 'impact') renderImpact(d);
+}
+
+function bundleCard(b, i, mode){
+  const urgent = b.urgency==='urgent';
+  const dim = mode==='claimed';
+  const rankTxt = b.shelterRank ? `Gap rank #${b.shelterRank}` : '';
+  return `<div class="card bundle ${urgent?'urgent':''} ${dim?'dim':''}" style="animation-delay:${Math.min(i,8)*50}ms" data-id="${b.bundleId}">
+    <div class="b-top">
+      <div class="tile">${ICON[b.type]||ICON.blankets}</div>
+      <div><div class="b-title">${b.qty} ${TYPE_LABEL[b.type]}</div><div class="b-sub">${esc(b.pickup)}</div></div>
+      <div class="b-badges">${urgent?`<span class="badge amber">${ICON.alert.replace('<svg','<svg style="width:11px;height:11px"')}Urgent</span>`:`<span class="badge frost">Normal</span>`}</div>
+    </div>
+    <div class="route">
+      <div class="rail"><span class="dot"></span><span class="line"></span><span class="dot end"></span></div>
+      <div class="stop">Pickup<small>${esc(b.pickup)}</small></div>
+      <div class="gap"></div>
+      <div class="stop">${esc(b.shelterName)}<small><span class="rank">${rankTxt}${b.shelterPriority?` · priority ${b.shelterPriority}`:''}</span></small></div>
+    </div>
+    ${dim ? `<div class="hint">${ICON.user.replace('<svg','<svg style="width:14px;height:14px"')} Claimed by <b style="color:var(--snow);letter-spacing:0">${esc(b.claimedBy)}</b> · on the way</div>`
+          : `<button class="btn ${urgent?'primary':''}" data-claim="${b.bundleId}">Claim this bundle</button>`}
+  </div>`;
+}
+
+function renderList(d){
+  let avail = d.bundles.filter(b => b.status==='available');
+  const f = S.filter;
+  if (f==='urgent') avail = avail.filter(b => b.urgency==='urgent');
+  if (f==='blankets') avail = avail.filter(b => b.type==='blankets' || b.type==='both');
+  if (f==='jackets') avail = avail.filter(b => b.type==='jackets' || b.type==='both');
+  const others = d.bundles.filter(b => b.status==='claimed');
+  const sig = JSON.stringify([f, avail.map(b=>[b.bundleId,b.shelterRank,b.shelterPriority]), others.map(b=>[b.bundleId,b.claimedBy])]);
+  if (sig === S.listSig) return;
+  S.listSig = sig;
+  let h = '';
+  if (!avail.length){
+    h += `<div class="card empty">${ICON.snow}<b>All bundles claimed</b>Everyone's warm tonight. New bundles appear here instantly.</div>`;
+  } else h += avail.map((b,i) => bundleCard(b,i,'avail')).join('');
+  if (others.length){
+    h += `<div class="sec" style="margin-top:20px"><h2>On the road</h2><small>${others.length} claimed</small></div>` + others.map((b,i)=>bundleCard(b,i,'claimed')).join('');
+  }
+  $('#list').innerHTML = h;
+}
+
+function renderRuns(d, mine){
+  const done = d.bundles.filter(b => b.status==='delivered' && b.claimedBy===S.me?.name);
+  const sig = JSON.stringify([mine.map(b=>[b.bundleId,b.pin]), done.map(b=>b.bundleId), S.demo.pins]);
+  if (sig === S.runsSig) return; S.runsSig = sig;
+  let h = '';
+  if (!mine.length && !done.length){
+    h = `<div class="card empty">${ICON.box}<b>No runs yet</b>Claim a bundle on Dispatch and it will show up here.</div>`;
+  }
+  h += mine.map(b => `<div class="card bundle run ${b.urgency==='urgent'?'urgent':''}" data-id="${b.bundleId}" style="animation-delay:0ms">
+      <div class="b-top"><div class="tile">${ICON[b.type]}</div>
+        <div><div class="b-title">${b.qty} ${TYPE_LABEL[b.type]}</div><div class="b-sub">Pickup: ${esc(b.pickup)}</div></div>
+        <div class="b-badges"><span class="badge amber">${ICON.lock.replace('<svg','<svg style="width:11px;height:11px"')}Claimed by you</span></div></div>
+      <div class="route"><div class="rail"><span class="dot"></span><span class="line"></span><span class="dot end"></span></div>
+        <div class="stop">Pickup<small>${esc(b.pickup)}</small></div><div class="gap"></div>
+        <div class="stop">${esc(b.shelterName)}<small>Deliver here and ask for the 4-digit code</small></div></div>
+      <div class="row"><input class="pin" inputmode="numeric" maxlength="4" placeholder="••••" data-pin="${b.bundleId}" aria-label="Shelter PIN">
+        <button class="btn green" data-deliver="${b.bundleId}">${ICON.check}Mark delivered</button></div>
+      ${b.pin ? `<div class="hint">Shelter PIN (demo / coordinator view): <b>${esc(b.pin)}</b></div>` : ''}
+      <div style="margin-top:10px"><button class="btn ghost" data-release="${b.bundleId}">Release bundle</button></div>
+    </div>`).join('');
+  if (done.length) h += `<div class="sec" style="margin-top:18px"><h2>Completed</h2><small>${done.length}</small></div>` + done.map(b => `<div class="card bundle" style="animation:none;opacity:1;padding:14px">
+      <div class="b-top"><div class="tile" style="background:var(--green-soft);border-color:rgba(39,135,106,.5);color:var(--green-lit)">${ICON.check}</div>
+      <div><div class="b-title">${b.qty} ${TYPE_LABEL[b.type]}</div><div class="b-sub">Delivered to ${esc(b.shelterName)}</div></div></div></div>`).join('');
+  $('#runs').innerHTML = h;
+}
+
+function renderImpact(d){
+  const st = d.stats;
+  countTo($('#iUnits'), st.deliveredUnits); countTo($('#iVol'), st.activeVolunteers);
+  countTo($('#iShel'), st.sheltersServed); countTo($('#iUnmet'), st.unmetNeed); countTo($('#iTrips'), st.tripsPrevented);
+  $('#roleNote').textContent = isCoord() ? 'Tap a shelter to edit its need' : '';
+  const sig = JSON.stringify(d.shelters.map(s=>[s.shelterId,s.need,s.delivered,s.inTransit,s.priority,s.rank])) + isCoord();
+  if (sig === S.shSig) return; S.shSig = sig;
+  $('#shelters').innerHTML = d.shelters.map(s => {
+    const pct = Math.min(100, s.fillPct), C = 2*Math.PI*26, off = C*(1-pct/100);
+    return `<div class="card shelter" ${isCoord()?`data-edit="${s.shelterId}" style="cursor:pointer"`:''}>
+      <div class="ring ${pct<50?'low':''}"><svg viewBox="0 0 62 62"><circle class="bg" cx="31" cy="31" r="26"/><circle class="fg" cx="31" cy="31" r="26" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${pct}%</b></div>
+      <div class="sh-body"><div class="sh-name">${esc(s.name)}</div>
+        <div class="sh-meta">${s.delivered}/${s.need} delivered · ${s.inTransit} on the way</div>
+        <div class="sh-meta">Gap <b>${s.gap}</b> × ${d.coldFactor.toFixed(1)} = priority <b>${s.priority}</b></div></div>
+      <div class="rk ${s.rank>1?'k2':''}">${s.rank}</div></div>`;
+  }).join('');
+}
+
+/* ============================== filters ============================== */
+$('#chips').onclick = e => { const c = e.target.closest('.chip'); if(!c) return; S.filter = c.dataset.f; S.listSig=''; $$('.chip').forEach(x=>x.classList.toggle('on', x===c)); render(true); };
+
+/* ============================== CLAIM ============================== */
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-claim]'); if (c) claim(c.dataset.claim, c);
+  const dl = e.target.closest('[data-deliver]'); if (dl) deliver(dl.dataset.deliver, null, dl);
+  const rl = e.target.closest('[data-release]'); if (rl) release(rl.dataset.release);
+  const ed = e.target.closest('[data-edit]'); if (ed) editNeed(ed.dataset.edit);
+});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function claim(id, btn){
+  if (!btn.disabled) { btn.disabled = true; btn.innerHTML = 'Claiming…'; }
+  const mine = () => api('/api/claim', {bundleId:id, who:S.me.name});
+  const rival = () => api('/api/claim', {bundleId:id, who:'Arjun'});
+  let myRes, rivalRes = null;
+  try{
+    if (S.demo.on){
+      // two volunteers tap Claim at the same moment; whoever's request lands first wins
+      if (S.demo.arjunWins){ const p1 = rival(); await sleep(30); const p2 = mine(); [rivalRes, myRes] = await Promise.all([p1,p2]); }
+      else { const p2 = mine(); await sleep(30); const p1 = rival(); [myRes, rivalRes] = await Promise.all([p2,p1]); }
+    } else myRes = await mine();
+  }catch(e){ setOffline(true); btn.disabled=false; btn.textContent='Claim this bundle'; return; }
+
+  if (myRes.status === 200){
+    btn.className = 'btn claimed'; btn.innerHTML = ICON.check + 'Claimed';
+    if (rivalRes && rivalRes.status === 409){
+      toast({kind:'ok', icon:'lock', title:'Double-claim blocked', text:'Arjun tapped Claim at the same moment. DynamoDB let only one write through. 1 wasted trip prevented.', ms:5200});
+    } else toast({kind:'ok', icon:'check', title:'Bundle claimed', text:'It\'s yours. Head to pickup, then deliver with the shelter PIN.'});
+    await poll(); setTimeout(() => go('runs'), 1100);
+  } else if (myRes.status === 409){
+    const b = myRes.body;
+    const alts = (b.alternatives||[]).map(a => `<button class="alt" data-claim="${a.bundleId}">${a.qty} ${TYPE_LABEL[a.type]} · ${esc(a.pickup)}<span>Claim</span></button>`).join('');
+    toast({kind:'warn', icon:'lock', title:`${b.winner || 'Someone'} just claimed this`, text:'Same second, same bundle. The database gave it to them first. Your trip was saved.', html: alts?`<div class="alts">${alts}</div>`:'', ms:9000});
+    if (navigator.vibrate) navigator.vibrate([60,40,60]);
+    btn.disabled = false; btn.textContent = 'Claim this bundle'; S.listSig=''; await poll();
+  } else {
+    toast({kind:'warn', icon:'alert', title:'Could not claim', text:myRes.body.error || 'Try again'}); btn.disabled=false; btn.textContent='Claim this bundle';
+  }
+}
+
+async function release(id){
+  const r = await api('/api/release', {bundleId:id, who:S.me.name});
+  toast({kind: r.status===200?'ok':'warn', icon:'check', title: r.status===200?'Bundle released':'Could not release', text: r.status===200?'It is back on the dispatch board.':''});
+  S.runsSig=''; S.listSig=''; await poll();
+}
+
+/* ============================== DELIVER ============================== */
+async function deliver(id, shelterId, btn){
+  const input = $(`[data-pin="${id}"]`);
+  const pin = input ? input.value.trim() : S._lastPin;
+  if (!shelterId && (!pin || pin.length < 4)){ input.classList.remove('bad'); void input.offsetWidth; input.classList.add('bad'); input.focus(); return; }
+  S._lastPin = pin;
+  const r = await api('/api/deliver', {bundleId:id, who:S.me.name, pin, shelterId, temp:temp()});
+  if (r.status === 200){
+    closeSheet(); confetti();
+    const sh = S.data.shelters.find(s => s.shelterId === r.body.shelterId);
+    toast({kind:'ok', icon:'check', title:`${r.body.delivered} items delivered`, text: sh ? `${sh.name} is a little warmer tonight.` : 'Thank you!', ms:5000});
+    S.runsSig=''; S.listSig=''; S.shSig=''; await poll();
+  } else if (r.status === 403){
+    input.classList.remove('bad'); void input.offsetWidth; input.classList.add('bad');
+    toast({kind:'warn', icon:'alert', title:'Wrong PIN', text:r.body.message});
+  } else if (r.body.error === 'shelter_full'){
+    const opts = r.body.suggestions.map(s => `<button class="opt" data-redirect="${s.shelterId}">
+        <div>${esc(s.name)}<small>${s.remaining} still needed</small></div><span>priority ${s.priority}</span></button>`).join('');
+    openSheet(`<h3>${ICON.alert.replace('<svg','<svg style="width:20px;height:20px;color:var(--amber);vertical-align:-3px;margin-right:6px"')}Shelter need changed</h3>
+      <p class="sub">${esc(r.body.message)}</p><p class="sub">Redirect your bundle to the next neediest shelter:</p>${opts || '<p class="sub">No other shelter needs this many right now.</p>'}`);
+    $$('[data-redirect]').forEach(b => b.onclick = () => deliver(id, b.dataset.redirect));
+  } else toast({kind:'warn', icon:'alert', title:'Could not deliver', text:r.body.message || r.body.error});
+}
+
+/* ============================== ADD ============================== */
+function seg(el, attr, cb){ el.onclick = e => { const b = e.target.closest('button'); if(!b) return; $$('button', el).forEach(x => x.classList.toggle('on', x===b)); cb(b.dataset[attr]); }; }
+seg($('#addMode'), 'm', m => { S.mode = m; $('#addForm').style.display = m==='form'?'block':'none'; $('#addPaste').style.display = m==='paste'?'block':'none'; });
+seg($('#typeSeg'), 't', t => S.addType = t);
+seg($('#rvType'), 't', t => S.rvType = t);
+$('#urgToggle').onclick = () => { S.urgent = !S.urgent; $('#urgToggle').classList.toggle('on', S.urgent); };
+$('#rvUrg').onclick = () => { S.rvUrg = !S.rvUrg; $('#rvUrg').classList.toggle('on', S.rvUrg); };
+$('#qMinus').onclick = () => $('#qty').value = Math.max(1, (+$('#qty').value||1) - 5);
+$('#qPlus').onclick = () => $('#qty').value = Math.min(500, (+$('#qty').value||0) + 5);
+function refreshAssign(){
+  const top = S.data && S.data.shelters[0];
+  $('#assignBox').innerHTML = top ? `${ICON.pin}<div>Auto-assigned to <b>${esc(top.name)}</b>, the neediest shelter right now (gap ${top.gap}, priority ${top.priority}).</div>` : '';
+}
+async function publish(payload){
+  const r = await api('/api/bundles', {...payload, city:'Delhi', temp:temp()});
+  if (r.status === 201){
+    toast({kind:'ok', icon:'check', title:'Bundle posted', text:'Volunteers can see it on Dispatch now.'});
+    $('#pickup').value=''; $('#note').value=''; $('#review').style.display='none'; $('#pasteText').value='';
+    S.listSig=''; await poll(); go('dispatch');
+  } else toast({kind:'warn', icon:'alert', title:'Check the form', text:r.body.message || r.body.error});
+}
+$('#postBtn').onclick = () => publish({type:S.addType, qty:+$('#qty').value, pickup:$('#pickup').value, note:$('#note').value, urgency:S.urgent?'urgent':'normal'});
+$('#parseBtn').onclick = async () => {
+  const text = $('#pasteText').value.trim(); if(!text) return;
+  const r = (await api('/api/parse', {text})).body;
+  S.rvType = r.type; S.rvUrg = r.urgency==='urgent';
+  $$('#rvType button').forEach(b => b.classList.toggle('on', b.dataset.t===r.type));
+  $('#rvUrg').classList.toggle('on', S.rvUrg);
+  $('#rvQty').value = r.qty ?? ''; $('#rvPickup').value = r.pickup ?? '';
+  $('#rvQty').classList.toggle('miss', !r.qty); $('#rvPickup').classList.toggle('miss', !r.pickup);
+  $('#review').style.display = 'block';
+  if (r.missing.length) toast({kind:'warn', icon:'alert', title:'Please fill in: ' + r.missing.join(', '), text:'The extractor could not find everything.'});
+};
+$('#rvPublish').onclick = () => publish({type:S.rvType, qty:+$('#rvQty').value, pickup:$('#rvPickup').value, urgency:S.rvUrg?'urgent':'normal', note:'From pasted message'});
+
+/* ============================== coordinator: edit need ============================== */
+function editNeed(id){
+  const s = S.data.shelters.find(x => x.shelterId === id); if(!s) return;
+  openSheet(`<h3>${esc(s.name)}</h3><p class="sub">${s.delivered} already delivered · ${s.inTransit} on the way. Change tonight's need. Volunteers already en route will be told to redirect if it's now full.</p>
+    <span class="label">Tonight's total need</span>
+    <div class="stepper"><button id="nMinus">−</button><input id="nVal" type="number" inputmode="numeric" value="${s.need}"><button id="nPlus">+</button></div>
+    <div style="height:18px"></div><button class="btn primary" id="nSave">Update need</button>`);
+  $('#nMinus').onclick = () => $('#nVal').value = Math.max(0, +$('#nVal').value - 5);
+  $('#nPlus').onclick = () => $('#nVal').value = +$('#nVal').value + 5;
+  $('#nSave').onclick = async () => {
+    const r = await api(`/api/shelters/${id}/need`, {need:+$('#nVal').value});
+    closeSheet(); toast({kind:'ok', icon:'check', title:'Need updated', text:`${s.name} now needs ${r.body.remaining} more.`});
+    S.shSig=''; S.listSig=''; await poll();
+  };
+}
+
+/* ============================== demo sheet ============================== */
+$('#demoBtn').onclick = openDemo;
+function openDemo(){
+  const d = S.demo;
+  openSheet(`<h3>Demo controls</h3><p class="sub">For judges and demo videos. Two people cannot realistically tap at the exact same millisecond, so this simulates a second volunteer (Arjun) racing you for the same bundle. Everything here is simulated.</p>
+    <div class="toggle ${d.on?'on':''}" id="dOn" style="margin-top:14px"><div><b style="color:var(--snow);font-size:14px">Simulate a second volunteer</b><div style="font-size:12px;color:var(--muted)">Arjun taps Claim at the same moment you do</div></div><div class="sw"></div></div>
+    <span class="label">Who wins the race?</span>
+    <div class="seg" id="dWin"><button data-w="arjun" class="${d.arjunWins?'on':''}">Arjun wins</button><button data-w="me" class="${!d.arjunWins?'on':''}">I win</button></div>
+    <div class="toggle ${d.pins?'on':''}" id="dPin"><div><b style="color:var(--snow);font-size:14px">Reveal shelter PINs</b><div style="font-size:12px;color:var(--muted)">Show the 4-digit code on My Runs</div></div><div class="sw"></div></div>
+    <span class="label">Tonight's temperature: <b id="dTv" style="color:var(--amber)">${d.temp==null?'live':Math.round(d.temp)+'°C'}</b></span>
+    <input type="range" min="0" max="20" value="${Math.round(temp())}" id="dTemp">
+    <button class="btn ghost" id="dLive" style="margin-top:2px">Use live weather</button>
+    <div style="height:14px"></div>
+    <button class="btn" id="dReset">Reset demo data</button>`);
+  $('#dOn').onclick = () => { d.on = !d.on; $('#dOn').classList.toggle('on', d.on); };
+  $('#dPin').onclick = () => { d.pins = !d.pins; $('#dPin').classList.toggle('on', d.pins); S.runsSig=''; poll(); };
+  seg($('#dWin'), 'w', w => d.arjunWins = (w==='arjun'));
+  $('#dTemp').oninput = e => { d.temp = +e.target.value; $('#dTv').textContent = d.temp+'°C'; S.listSig=''; S.shSig=''; poll(); };
+  $('#dLive').onclick = () => { d.temp = null; $('#dTv').textContent='live'; S.listSig=''; S.shSig=''; poll(); };
+  $('#dReset').onclick = async () => { await api('/api/reset', {}); S.listSig=S.runsSig=S.shSig=''; closeSheet(); await poll(); toast({kind:'ok', icon:'check', title:'Demo data reset'}); };
+}
+
+/* ============================== onboarding ============================== */
+let obRole = 'volunteer';
+seg($('#obRole'), 'r', r => obRole = r);
+function showOnboard(){ $('#obName').value = S.me ? S.me.name : ''; $('#obBack').style.display = S.me ? 'flex' : 'none'; $('#onboard').classList.remove('off'); }
+$('#obBack').onclick = () => $('#onboard').classList.add('off');
+$('#obGo').onclick = () => {
+  const name = $('#obName').value.trim();
+  if (!name){ $('#obName').classList.add('miss'); $('#obName').focus(); return; }
+  S.me = {name, role:obRole}; store.set('hl_me', S.me);
+  $('#onboard').classList.add('off'); afterLogin(); S.listSig=S.runsSig=S.shSig=''; render(true);
+};
+$('#obName').addEventListener('keydown', e => { if(e.key==='Enter') $('#obGo').click(); });
+$('#avatar').onclick = openProfile;
+function openProfile(){
+  if(!S.me) return showOnboard();
+  openSheet(`<div style="display:flex;align-items:center;gap:14px;margin:4px 0 16px">
+      <div class="avatar" style="width:56px;height:56px;font-size:22px;cursor:default">${esc(S.me.name[0].toUpperCase())}</div>
+      <div><h3 style="margin:0">${esc(S.me.name)}</h3>
+      <span class="badge ${isCoord()?'amber':'frost'}" style="margin-top:6px">${isCoord()?'Coordinator':'Volunteer'}</span></div></div>
+    <p class="sub">${isCoord()?'You can edit shelter needs (Impact tab) and see shelter PINs.':'You can claim bundles, deliver with the shelter PIN and post donations.'}</p>
+    <button class="btn" id="pSwitch" style="margin-top:12px">Switch user or role</button>
+    <span class="label">About this app</span>
+    <div class="card" style="padding:14px;font-size:12px;color:var(--muted);line-height:1.6">
+      <b style="color:var(--snow)">Data:</b> shelters and bundles are simulated demo data.<br>
+      <b style="color:var(--snow)">Weather:</b> live forecast from Open-Meteo for Delhi.<br>
+      <b style="color:var(--snow)">Claims:</b> a DynamoDB conditional write lets only one volunteer win each bundle.<br>
+      <b style="color:var(--snow)">Ranking:</b> Warmth Gap = unmet need × cold factor.</div>`);
+  $('#pSwitch').onclick = () => { closeSheet(); setTimeout(showOnboard, 250); };
+}
+function afterLogin(){ $('#avatar').textContent = S.me.name[0].toUpperCase(); }
+if (S.me){ $('#onboard').classList.add('off'); afterLogin(); }
+
+/* ============================== visuals ============================== */
+function confetti(){
+  const cv = $('#confetti'), sh = $('#shell'); cv.width = sh.clientWidth; cv.height = sh.clientHeight; const x = cv.getContext('2d');
+  const cols = ['#D9A441','#4CC9A0','#E6E4E9','#27876A','#f1d08a'];
+  const P = Array.from({length:110}, () => ({x:cv.width/2+(Math.random()-.5)*80, y:cv.height*.55, vx:(Math.random()-.5)*11, vy:-Math.random()*14-5, s:Math.random()*7+4, r:Math.random()*6, vr:(Math.random()-.5)*.4, c:cols[Math.random()*cols.length|0]}));
+  let f = 0;
+  (function tick(){ x.clearRect(0,0,cv.width,cv.height); P.forEach(p => { p.vy += .42; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.globalAlpha = Math.max(0, 1 - f/95); x.fillStyle = p.c; x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6); x.restore(); });
+    if (++f < 100) requestAnimationFrame(tick); else x.clearRect(0,0,cv.width,cv.height); })();
+}
+(function sparkles(){
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const cv = $('#sparkles'), x = cv.getContext('2d'); let W, H;
+  const fit = () => { W = cv.width = cv.clientWidth; H = cv.height = cv.clientHeight; }; fit(); addEventListener('resize', fit);
+  const P = Array.from({length:30}, () => ({x:Math.random(), y:Math.random(), r:Math.random()*1.4+.4, s:Math.random()*.00005+.00002, p:Math.random()*6}));
+  (function tick(t){ x.clearRect(0,0,W,H); P.forEach(p => { p.y -= p.s*16; if(p.y<-.02) p.y = 1.02; const a = .18 + .22*Math.sin(t/900+p.p); x.fillStyle = `rgba(230,228,233,${a})`; x.beginPath(); x.arc(p.x*W + Math.sin(t/3000+p.p)*8, p.y*H, p.r, 0, 7); x.fill(); }); requestAnimationFrame(tick); })(0);
+})();
+(function clock(){ const f = () => $('#clock').textContent = new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); f(); setInterval(f, 20000); })();
+
+/* ============================== go ============================== */
+poll(); loadWeather();
+</script>
+</body>
+</html>
